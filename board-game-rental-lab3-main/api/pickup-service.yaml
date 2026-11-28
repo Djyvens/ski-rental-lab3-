@@ -2,9 +2,9 @@ openapi: 3.0.3
 info:
   title: pickup-service
   version: 1.0.0
-  description: Интервалы выдачи, резервирование места и расписание для сотрудников.
+  description: Интервалы выдачи снаряжения, резервирование места и расписание для сотрудников проката.
 servers:
-  - url: https://gateway.board-rental.example
+  - url: https://gateway.ski-rental.example
     description: Внешний API через Spring Cloud Gateway
 security:
   - userToken: []
@@ -19,7 +19,7 @@ paths:
       tags:
         - public
       operationId: listPickupPoints
-      summary: Показать пункты выдачи
+      summary: Показать пункты проката
       description: Активные пункты сортируются по названию и pointId.
       parameters:
         - &a1
@@ -47,7 +47,7 @@ paths:
           example: 20
       responses:
         "200":
-          description: Страница пунктов выдачи
+          description: Страница пунктов проката
           content:
             application/json:
               schema:
@@ -58,7 +58,7 @@ paths:
                 totalElements: 1
                 items:
                   - pointId: 138bcbd1-96dc-42ff-aafc-827f5ac4e521
-                    name: Пункт на Арбате
+                    name: Пункт проката "Склон"
                     address: Москва, ул. Арбат, 15
         "400": &a3
           description: Некорректный запрос
@@ -67,7 +67,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/validation-error
+                type: https://problem.ski-rental.example/validation-error
                 title: Некорректный запрос
                 status: 400
                 code: VALIDATION_ERROR
@@ -80,7 +80,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/unauthenticated
+                type: https://problem.ski-rental.example/unauthenticated
                 title: Требуется токен
                 status: 401
                 code: UNAUTHENTICATED
@@ -93,7 +93,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/access-denied
+                type: https://problem.ski-rental.example/access-denied
                 title: Доступ запрещён
                 status: 403
                 code: ACCESS_DENIED
@@ -106,7 +106,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/rate-limited
+                type: https://problem.ski-rental.example/rate-limited
                 title: Превышен лимит запросов
                 status: 429
                 code: RATE_LIMITED
@@ -119,7 +119,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/service-unavailable
+                type: https://problem.ski-rental.example/service-unavailable
                 title: Сервис временно недоступен
                 status: 503
                 code: SERVICE_UNAVAILABLE
@@ -218,7 +218,7 @@ paths:
                 totalElements: 1
                 items:
                   - bookingId: c3e2a0b9-e8e0-4460-ab16-d6cdcd487fb1
-                    gameId: e9dc293a-c426-44bb-99fb-97b57a406138
+                    equipmentId: e9dc293a-c426-44bb-99fb-97b57a406138
                     copyId: 40cd218d-c80a-4d82-9686-d668aff44d10
                     slotId: 08a54ab1-a528-4ced-964b-294c6ba61b61
                     startsAt: 2026-12-01T17:00:00+03:00
@@ -288,7 +288,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/slot-not-found
+                type: https://problem.ski-rental.example/slot-not-found
                 title: Интервал не найден
                 status: 404
                 code: SLOT_NOT_FOUND
@@ -305,7 +305,7 @@ paths:
                 SLOT_FULL:
                   summary: Свободных мест нет
                   value:
-                    type: https://problem.board-rental.example/slot-full
+                    type: https://problem.ski-rental.example/slot-full
                     title: Свободных мест нет
                     status: 409
                     code: SLOT_FULL
@@ -314,7 +314,7 @@ paths:
                 SLOT_EXPIRED:
                   summary: Интервал недоступен по времени
                   value:
-                    type: https://problem.board-rental.example/slot-expired
+                    type: https://problem.ski-rental.example/slot-expired
                     title: Интервал недоступен по времени
                     status: 409
                     code: SLOT_EXPIRED
@@ -323,7 +323,7 @@ paths:
                 SLOT_MISMATCH:
                   summary: Интервал не подходит
                   value:
-                    type: https://problem.board-rental.example/slot-mismatch
+                    type: https://problem.ski-rental.example/slot-mismatch
                     title: Интервал не подходит
                     status: 409
                     code: SLOT_MISMATCH
@@ -332,7 +332,7 @@ paths:
                 RESERVATION_CLOSED:
                   summary: Шаг брони закрыт
                   value:
-                    type: https://problem.board-rental.example/reservation-closed
+                    type: https://problem.ski-rental.example/reservation-closed
                     title: Шаг брони закрыт
                     status: 409
                     code: RESERVATION_CLOSED
@@ -341,7 +341,7 @@ paths:
                 IDEMPOTENCY_CONFLICT:
                   summary: Ключ операции уже использован
                   value: &a9
-                    type: https://problem.board-rental.example/idempotency-conflict
+                    type: https://problem.ski-rental.example/idempotency-conflict
                     title: Ключ операции уже использован
                     status: 409
                     code: IDEMPOTENCY_CONFLICT
@@ -350,7 +350,7 @@ paths:
         "503": *a7
       servers:
         - &a10
-          url: https://pickup-service.board-rental.internal
+          url: https://pickup-service.ski-rental.internal
           description: Внутренняя сеть сервисов
       security:
         - serviceToken: []
@@ -532,7 +532,7 @@ components:
       type: object
       required:
         - bookingId
-        - gameId
+        - equipmentId
         - copyId
         - slotId
         - startsAt
@@ -543,9 +543,9 @@ components:
           type: string
           description: Идентификатор заявки
           format: uuid
-        gameId:
+        equipmentId:
           type: string
-          description: Идентификатор игры
+          description: Идентификатор снаряжения
           format: uuid
         copyId:
           type: string
