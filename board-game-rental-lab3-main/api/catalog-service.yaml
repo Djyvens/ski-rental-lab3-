@@ -14,7 +14,7 @@ tags:
   - name: internal
     description: Вызовы работника саги в приватной сети.
 paths:
-  /api/v1/games:
+  /api/v1/equipments:
     get:
       tags:
         - public
