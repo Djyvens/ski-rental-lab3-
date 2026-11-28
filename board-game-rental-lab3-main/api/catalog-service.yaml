@@ -2,9 +2,9 @@ openapi: 3.0.3
 info:
   title: catalog-service
   version: 1.0.0
-  description: Карточки игр и действующие суточные тарифы.
+  description: Карточки горнолыжного снаряжения и действующие суточные тарифы.
 servers:
-  - url: https://gateway.board-rental.example
+  - url: https://gateway.ski-rental.example
     description: Внешний API через Spring Cloud Gateway
 security:
   - userToken: []
@@ -18,9 +18,9 @@ paths:
     get:
       tags:
         - public
-      operationId: listGames
-      summary: Показать каталог
-      description: Активные игры сортируются по названию и gameId. Пустая страница возвращается с пустым items.
+      operationId: listEquipments
+      summary: Показать каталог снаряжения
+      description: Активные единицы снаряжения сортируются по названию и equipmentId. Пустая страница возвращается с пустым items.
       parameters:
         - name: page
           in: query
@@ -45,22 +45,22 @@ paths:
           example: 20
       responses:
         "200":
-          description: Страница игр
+          description: Страница снаряжения
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/GamePage"
+                $ref: "#/components/schemas/EquipmentPage"
               example:
                 page: 0
                 size: 20
                 totalElements: 1
                 items:
-                  - gameId: e9dc293a-c426-44bb-99fb-97b57a406138
-                    name: Каркассон
-                    minPlayers: 2
-                    maxPlayers: 5
+                  - equipmentId: e9dc293a-c426-44bb-99fb-97b57a406138
+                    name: Лыжи Rossignol Experience
+                    type: SKI
+                    size: 170
                     tariffVersion: 4
-                    dailyPriceKopecks: 35000
+                    dailyPriceKopecks: 350000
                     currency: RUB
         "400": &a1
           description: Некорректный запрос
@@ -69,7 +69,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/validation-error
+                type: https://problem.ski-rental.example/validation-error
                 title: Некорректный запрос
                 status: 400
                 code: VALIDATION_ERROR
@@ -82,7 +82,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/unauthenticated
+                type: https://problem.ski-rental.example/unauthenticated
                 title: Требуется токен
                 status: 401
                 code: UNAUTHENTICATED
@@ -95,7 +95,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/access-denied
+                type: https://problem.ski-rental.example/access-denied
                 title: Доступ запрещён
                 status: 403
                 code: ACCESS_DENIED
@@ -108,7 +108,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/rate-limited
+                type: https://problem.ski-rental.example/rate-limited
                 title: Превышен лимит запросов
                 status: 429
                 code: RATE_LIMITED
@@ -121,13 +121,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/service-unavailable
+                type: https://problem.ski-rental.example/service-unavailable
                 title: Сервис временно недоступен
                 status: 503
                 code: SERVICE_UNAVAILABLE
                 detail: Повторите запрос позже.
                 traceId: b16c97c0001d4b3a874d357dfe714c03
-  /internal/v1/games/{gameId}/tariff:
+  /internal/v1/equipments/{equipmentId}/tariff:
     get:
       tags:
         - internal
@@ -135,13 +135,13 @@ paths:
       summary: Получить действующий тариф
       description: Версия и цена читаются из PostgreSQL. Координатор сохраняет полученные значения в снимке тарифа.
       parameters:
-        - name: gameId
+        - name: equipmentId
           in: path
-          description: Идентификатор игры
+          description: Идентификатор снаряжения
           required: true
           schema:
             type: string
-            description: Идентификатор игры
+            description: Идентификатор снаряжения
             format: uuid
           example: e9dc293a-c426-44bb-99fb-97b57a406138
       responses:
@@ -150,31 +150,31 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/GameTariff"
+                $ref: "#/components/schemas/EquipmentTariff"
               example:
-                gameId: e9dc293a-c426-44bb-99fb-97b57a406138
+                equipmentId: e9dc293a-c426-44bb-99fb-97b57a406138
                 tariffVersion: 4
-                dailyPriceKopecks: 35000
+                dailyPriceKopecks: 350000
                 currency: RUB
         "400": *a1
         "401": *a2
         "403": *a3
         "404":
-          description: Игра недоступна
+          description: Снаряжение недоступно
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/game-unavailable
-                title: Игра недоступна
+                type: https://problem.ski-rental.example/equipment-unavailable
+                title: Снаряжение недоступно
                 status: 404
-                code: GAME_UNAVAILABLE
-                detail: Действующий тариф для игры не найден.
+                code: EQUIPMENT_UNAVAILABLE
+                detail: Действующий тариф для снаряжения не найден.
                 traceId: b16c97c0001d4b3a874d357dfe714c03
         "503": *a4
       servers:
-        - url: https://catalog-service.board-rental.internal
+        - url: https://catalog-service.ski-rental.internal
           description: Внутренняя сеть сервисов
       security:
         - serviceToken: []
@@ -225,33 +225,35 @@ components:
           type: string
           description: Идентификатор трассировки
           pattern: ^[0-9a-f]{32}$
-    Game:
+    Equipment:
       type: object
       required:
-        - gameId
+        - equipmentId
         - name
-        - minPlayers
-        - maxPlayers
+        - type
+        - size
         - tariffVersion
         - dailyPriceKopecks
         - currency
       additionalProperties: false
       properties:
-        gameId:
+        equipmentId:
           type: string
-          description: Идентификатор игры
+          description: Идентификатор снаряжения
           format: uuid
         name:
           type: string
-          description: Название игры
-        minPlayers:
+          description: Название модели
+        type:
+          type: string
+          description: Тип снаряжения
+          enum:
+            - SKI
+            - SNOWBOARD
+        size:
           type: integer
           minimum: 1
-          description: Минимальное число игроков
-        maxPlayers:
-          type: integer
-          minimum: 1
-          description: Максимальное число игроков
+          description: Размер (длина в см)
         tariffVersion: &a5
           type: integer
           minimum: 1
@@ -266,23 +268,23 @@ components:
           description: Код валюты
           enum:
             - RUB
-    GameTariff:
+    EquipmentTariff:
       type: object
       required:
-        - gameId
+        - equipmentId
         - tariffVersion
         - dailyPriceKopecks
         - currency
       additionalProperties: false
       properties:
-        gameId:
+        equipmentId:
           type: string
-          description: Идентификатор игры
+          description: Идентификатор снаряжения
           format: uuid
         tariffVersion: *a5
         dailyPriceKopecks: *a6
         currency: *a7
-    GamePage:
+    EquipmentPage:
       type: object
       required:
         - page
@@ -308,5 +310,5 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/Game"
-          description: Карточки игр
+            $ref: "#/components/schemas/Equipment"
+          description: Карточки снаряжения
