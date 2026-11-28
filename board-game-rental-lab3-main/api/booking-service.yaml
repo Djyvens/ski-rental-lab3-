@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: booking-service
   version: 1.0.0
-  description: Приём и отслеживание заявок на бронирование настольных игр.
+  description: Сервис бронирования горнолыжного снаряжени.
 servers:
   - url: https://gateway.board-rental.example
     description: Внешний API через Spring Cloud Gateway
