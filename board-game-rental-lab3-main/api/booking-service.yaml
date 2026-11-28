@@ -2,9 +2,9 @@ openapi: 3.0.3
 info:
   title: booking-service
   version: 1.0.0
-  description: Сервис бронирования горнолыжного снаряжени.
+  description: Сервис бронирования горнолыжного снаряжения.
 servers:
-  - url: https://gateway.board-rental.example
+  - url: https://gateway.ski-rental.example
     description: Внешний API через Spring Cloud Gateway
 security:
   - userToken: []
@@ -17,7 +17,7 @@ paths:
       tags:
         - public
       operationId: createBooking
-      summary: Принять заявку на бронь
+      summary: Принять заявку на бронь снаряжения
       description: Создаёт заявку с идентификатором клиента из JWT и запускает сагу. Период от 1 до 7 дней.
         Ключ повтора связан с владельцем заявки.
       parameters:
@@ -37,7 +37,7 @@ paths:
             schema:
               $ref: "#/components/schemas/CreateBookingRequest"
             example:
-              gameId: e9dc293a-c426-44bb-99fb-97b57a406138
+              equipmentId: e9dc293a-c426-44bb-99fb-97b57a406138
               pointId: 138bcbd1-96dc-42ff-aafc-827f5ac4e521
               startsOn: 2026-12-01
               endsOn: 2026-12-04
@@ -66,7 +66,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/validation-error
+                type: https://problem.ski-rental.example/validation-error
                 title: Некорректный запрос
                 status: 400
                 code: VALIDATION_ERROR
@@ -79,7 +79,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/unauthenticated
+                type: https://problem.ski-rental.example/unauthenticated
                 title: Требуется токен
                 status: 401
                 code: UNAUTHENTICATED
@@ -92,7 +92,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/access-denied
+                type: https://problem.ski-rental.example/access-denied
                 title: Доступ запрещён
                 status: 403
                 code: ACCESS_DENIED
@@ -105,7 +105,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/idempotency-conflict
+                type: https://problem.ski-rental.example/idempotency-conflict
                 title: Ключ операции уже использован
                 status: 409
                 code: IDEMPOTENCY_CONFLICT
@@ -118,7 +118,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/rate-limited
+                type: https://problem.ski-rental.example/rate-limited
                 title: Превышен лимит запросов
                 status: 429
                 code: RATE_LIMITED
@@ -131,7 +131,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/service-unavailable
+                type: https://problem.ski-rental.example/service-unavailable
                 title: Сервис временно недоступен
                 status: 503
                 code: SERVICE_UNAVAILABLE
@@ -166,7 +166,7 @@ paths:
                   summary: Оба резерва подтверждены
                   value:
                     bookingId: c3e2a0b9-e8e0-4460-ab16-d6cdcd487fb1
-                    gameId: e9dc293a-c426-44bb-99fb-97b57a406138
+                    equipmentId: e9dc293a-c426-44bb-99fb-97b57a406138
                     pointId: 138bcbd1-96dc-42ff-aafc-827f5ac4e521
                     startsOn: 2026-12-01
                     endsOn: 2026-12-04
@@ -175,14 +175,14 @@ paths:
                     createdAt: 2026-11-28T10:00:00Z
                     quote:
                       tariffVersion: 4
-                      dailyPriceKopecks: 35000
+                      dailyPriceKopecks: 350000
                       currency: RUB
-                      totalPriceKopecks: 105000
+                      totalPriceKopecks: 1050000
                 cancelled:
                   summary: Компенсации завершены
                   value:
                     bookingId: c3e2a0b9-e8e0-4460-ab16-d6cdcd487fb1
-                    gameId: e9dc293a-c426-44bb-99fb-97b57a406138
+                    equipmentId: e9dc293a-c426-44bb-99fb-97b57a406138
                     pointId: 138bcbd1-96dc-42ff-aafc-827f5ac4e521
                     startsOn: 2026-12-01
                     endsOn: 2026-12-04
@@ -200,7 +200,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/booking-not-found
+                type: https://problem.ski-rental.example/booking-not-found
                 title: Бронь не найдена
                 status: 404
                 code: BOOKING_NOT_FOUND
@@ -253,20 +253,20 @@ components:
     CreateBookingRequest:
       type: object
       required:
-        - gameId
+        - equipmentId
         - pointId
         - slotId
         - startsOn
         - endsOn
       additionalProperties: false
       properties:
-        gameId: &a6
+        equipmentId: &a6
           type: string
-          description: Идентификатор игры
+          description: Идентификатор снаряжения
           format: uuid
         pointId: &a7
           type: string
-          description: Идентификатор пункта выдачи
+          description: Идентификатор пункта проката
           format: uuid
         slotId: &a8
           type: string
@@ -304,7 +304,7 @@ components:
       type: object
       required:
         - bookingId
-        - gameId
+        - equipmentId
         - pointId
         - slotId
         - startsOn
@@ -317,7 +317,7 @@ components:
           type: string
           description: Идентификатор заявки
           format: uuid
-        gameId: *a6
+        equipmentId: *a6
         pointId: *a7
         slotId: *a8
         startsOn: *a9
@@ -340,7 +340,7 @@ components:
           type: string
           description: Причина отмены. Присутствует в состояниях CANCELLING и CANCELLED.
           enum:
-            - GAME_UNAVAILABLE
+            - EQUIPMENT_UNAVAILABLE
             - SLOT_UNAVAILABLE
             - SLOT_FULL
             - SLOT_EXPIRED
