@@ -2,9 +2,9 @@ openapi: 3.0.3
 info:
   title: notification-service
   version: 1.0.0
-  description: Уведомления клиента о результате бронирования.
+  description: Уведомления клиента о результате бронирования горнолыжного снаряжения.
 servers:
-  - url: https://gateway.board-rental.example
+  - url: https://gateway.ski-rental.example
     description: Внешний API через Spring Cloud Gateway
 security:
   - userToken: []
@@ -56,7 +56,7 @@ paths:
                   - notificationId: 337c33c8-956c-4540-90fd-184fa13d0bf9
                     bookingId: c3e2a0b9-e8e0-4460-ab16-d6cdcd487fb1
                     type: BOOKING_CONFIRMED
-                    message: Бронь подтверждена. Игра будет доступна для выдачи 1 декабря с 17:00 до 17:30.
+                    message: Бронь подтверждена. Ваше горнолыжное снаряжение будет доступно для выдачи 1 декабря с 17:00 до 17:30.
                     createdAt: 2026-11-28T10:00:04Z
                     telegramStatus: SENT
         "400":
@@ -66,7 +66,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/validation-error
+                type: https://problem.ski-rental.example/validation-error
                 title: Некорректный запрос
                 status: 400
                 code: VALIDATION_ERROR
@@ -79,7 +79,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/unauthenticated
+                type: https://problem.ski-rental.example/unauthenticated
                 title: Требуется токен
                 status: 401
                 code: UNAUTHENTICATED
@@ -92,7 +92,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/access-denied
+                type: https://problem.ski-rental.example/access-denied
                 title: Доступ запрещён
                 status: 403
                 code: ACCESS_DENIED
@@ -105,7 +105,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/rate-limited
+                type: https://problem.ski-rental.example/rate-limited
                 title: Превышен лимит запросов
                 status: 429
                 code: RATE_LIMITED
@@ -118,7 +118,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
               example:
-                type: https://problem.board-rental.example/service-unavailable
+                type: https://problem.ski-rental.example/service-unavailable
                 title: Сервис временно недоступен
                 status: 503
                 code: SERVICE_UNAVAILABLE
