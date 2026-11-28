@@ -1,0 +1,314 @@
+openapi: 3.0.3
+info:
+  title: catalog-service
+  version: 1.0.0
+  description: Карточки горнолыжного снаряжения и действующие суточные тарифы.
+servers:
+  - url: https://gateway.ski-rental.example
+    description: Внешний API через Spring Cloud Gateway
+security:
+  - userToken: []
+tags:
+  - name: public
+    description: Клиентские операции через API Gateway.
+  - name: internal
+    description: Вызовы работника саги в приватной сети.
+paths:
+  /api/v1/equipments:
+    get:
+      tags:
+        - public
+      operationId: listEquipments
+      summary: Показать каталог снаряжения
+      description: Активные единицы снаряжения сортируются по названию и equipmentId. Пустая страница возвращается с пустым items.
+      parameters:
+        - name: page
+          in: query
+          description: Номер страницы с нуля.
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            description: Номер страницы
+            default: 0
+          example: 0
+        - name: size
+          in: query
+          description: Размер страницы.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            description: Размер страницы
+            maximum: 100
+            default: 20
+          example: 20
+      responses:
+        "200":
+          description: Страница снаряжения
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EquipmentPage"
+              example:
+                page: 0
+                size: 20
+                totalElements: 1
+                items:
+                  - equipmentId: e9dc293a-c426-44bb-99fb-97b57a406138
+                    name: Лыжи Rossignol Experience
+                    type: SKI
+                    size: 170
+                    tariffVersion: 4
+                    dailyPriceKopecks: 350000
+                    currency: RUB
+        "400": &a1
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: https://problem.ski-rental.example/validation-error
+                title: Некорректный запрос
+                status: 400
+                code: VALIDATION_ERROR
+                detail: Проверьте параметры и обязательные поля.
+                traceId: b16c97c0001d4b3a874d357dfe714c03
+        "401": &a2
+          description: Требуется токен
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: https://problem.ski-rental.example/unauthenticated
+                title: Требуется токен
+                status: 401
+                code: UNAUTHENTICATED
+                detail: Предъявите действительный JWT.
+                traceId: b16c97c0001d4b3a874d357dfe714c03
+        "403": &a3
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: https://problem.ski-rental.example/access-denied
+                title: Доступ запрещён
+                status: 403
+                code: ACCESS_DENIED
+                detail: Токен не даёт права на выполнение операции.
+                traceId: b16c97c0001d4b3a874d357dfe714c03
+        "429":
+          description: Превышен лимит запросов
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: https://problem.ski-rental.example/rate-limited
+                title: Превышен лимит запросов
+                status: 429
+                code: RATE_LIMITED
+                detail: Повторите запрос позже.
+                traceId: b16c97c0001d4b3a874d357dfe714c03
+        "503": &a4
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: https://problem.ski-rental.example/service-unavailable
+                title: Сервис временно недоступен
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Повторите запрос позже.
+                traceId: b16c97c0001d4b3a874d357dfe714c03
+  /internal/v1/equipments/{equipmentId}/tariff:
+    get:
+      tags:
+        - internal
+      operationId: getActiveTariff
+      summary: Получить действующий тариф
+      description: Версия и цена читаются из PostgreSQL. Координатор сохраняет полученные значения в снимке тарифа.
+      parameters:
+        - name: equipmentId
+          in: path
+          description: Идентификатор снаряжения
+          required: true
+          schema:
+            type: string
+            description: Идентификатор снаряжения
+            format: uuid
+          example: e9dc293a-c426-44bb-99fb-97b57a406138
+      responses:
+        "200":
+          description: Текущий тариф
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EquipmentTariff"
+              example:
+                equipmentId: e9dc293a-c426-44bb-99fb-97b57a406138
+                tariffVersion: 4
+                dailyPriceKopecks: 350000
+                currency: RUB
+        "400": *a1
+        "401": *a2
+        "403": *a3
+        "404":
+          description: Снаряжение недоступно
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: https://problem.ski-rental.example/equipment-unavailable
+                title: Снаряжение недоступно
+                status: 404
+                code: EQUIPMENT_UNAVAILABLE
+                detail: Действующий тариф для снаряжения не найден.
+                traceId: b16c97c0001d4b3a874d357dfe714c03
+        "503": *a4
+      servers:
+        - url: https://catalog-service.ski-rental.internal
+          description: Внутренняя сеть сервисов
+      security:
+        - serviceToken: []
+components:
+  securitySchemes:
+    userToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: OIDC-токен пользователя Keycloak.
+    serviceToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Токен client credentials с областью booking:orchestrate.
+  schemas:
+    Problem:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - code
+        - detail
+        - traceId
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          description: URI категории ошибки
+          format: uri
+        title:
+          type: string
+          description: Короткое описание причины
+        status:
+          type: integer
+          minimum: 400
+          description: Код HTTP
+          maximum: 599
+        code:
+          type: string
+          description: Стабильный код для клиента
+          pattern: ^[A-Z][A-Z0-9_]*$
+        detail:
+          type: string
+          description: Описание ошибки в данном запросе
+        traceId:
+          type: string
+          description: Идентификатор трассировки
+          pattern: ^[0-9a-f]{32}$
+    Equipment:
+      type: object
+      required:
+        - equipmentId
+        - name
+        - type
+        - size
+        - tariffVersion
+        - dailyPriceKopecks
+        - currency
+      additionalProperties: false
+      properties:
+        equipmentId:
+          type: string
+          description: Идентификатор снаряжения
+          format: uuid
+        name:
+          type: string
+          description: Название модели
+        type:
+          type: string
+          description: Тип снаряжения
+          enum:
+            - SKI
+            - SNOWBOARD
+        size:
+          type: integer
+          minimum: 1
+          description: Размер (длина в см)
+        tariffVersion: &a5
+          type: integer
+          minimum: 1
+          description: Версия действующего тарифа
+        dailyPriceKopecks: &a6
+          type: integer
+          minimum: 0
+          description: Суточный тариф в копейках
+          format: int64
+        currency: &a7
+          type: string
+          description: Код валюты
+          enum:
+            - RUB
+    EquipmentTariff:
+      type: object
+      required:
+        - equipmentId
+        - tariffVersion
+        - dailyPriceKopecks
+        - currency
+      additionalProperties: false
+      properties:
+        equipmentId:
+          type: string
+          description: Идентификатор снаряжения
+          format: uuid
+        tariffVersion: *a5
+        dailyPriceKopecks: *a6
+        currency: *a7
+    EquipmentPage:
+      type: object
+      required:
+        - page
+        - size
+        - totalElements
+        - items
+      additionalProperties: false
+      properties:
+        page:
+          type: integer
+          minimum: 0
+          description: Номер страницы
+        size:
+          type: integer
+          minimum: 1
+          description: Размер страницы
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+          description: Количество результатов
+          format: int64
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Equipment"
+          description: Карточки снаряжения
