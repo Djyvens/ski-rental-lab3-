@@ -73,12 +73,14 @@
 
 ### Архитектура и взаимодействия
 
+[Исходник архитектурной схемы в draw.io](docs/architecture-ski.drawio)
+
 ![Архитектурная схема](docs/architecture-ski.png)
 
 | Инициатор → получатель | Тип | Контракт | Назначение |
 | :--- | :--- | :--- | :--- |
-| Веб-клиент → Gateway → Keycloak | sync | `GET /realms/board-rental/protocol/openid-connect/auth`, `POST /realms/board-rental/protocol/openid-connect/token` | Вход и обмен кода на токен |
-| Gateway и сервисы → Keycloak | sync | `GET /realms/board-rental/protocol/openid-connect/certs`, `POST /realms/board-rental/protocol/openid-connect/token` | Ключи проверки JWT и токен работника саги |
+| Веб-клиент → Gateway → Keycloak | sync | `GET /realms/ski-rental/protocol/openid-connect/auth`, `POST /realms/ski-rental/protocol/openid-connect/token` | Вход и обмен кода на токен |
+| Gateway и сервисы → Keycloak | sync | `GET /realms/ski-rental/protocol/openid-connect/certs`, `POST /realms/ski-rental/protocol/openid-connect/token` | Ключи проверки JWT и токен работника саги |
 | Gateway → Каталог | sync | `GET /api/v1/equipments` | Список снаряжения |
 | Gateway → Учёт экземпляров | sync | `GET /api/v1/availability` | Доступность снаряжения на период |
 | Gateway → Бронирование | sync | `POST /api/v1/bookings`, `GET /api/v1/bookings/{bookingId}` | Приём заявки и чтение статуса |
@@ -101,23 +103,31 @@
 
 Работник фиксирует снимок тарифа, резервирует экземпляр и время выдачи. Затем сохраняет `CONFIRMED` и `booking.confirmed` в локальной транзакции. Место в интервале учитывается с момента резерва, а сотрудник видит его после обработки события подтверждения. Клиент получает итоговый статус при следующем запросе.
 
+[Исходник успешного сценария в draw.io](docs/sequence-success-ski.drawio)
+
 ![Успешное оформление брони](docs/sequence-success-ski.png)
 
 #### Сбой при резервировании времени выдачи
 
 Если интервал занят, `pickup-service` отвечает `409 SLOT_FULL`. Координатор переводит бронь в `CANCELLING`, фиксирует снятие резерва выдачи и освобождает экземпляр. Запрос на снятие резерва выдачи записывает признак отмены даже при отсутствии резерва. После обоих `204` координатор сохраняет `CANCELLED` и `booking.cancelled`. Пункт выдачи не получает подтверждение. Клиент видит причину отмены в статусе и уведомлении.
 
+[Исходник сценария сбоя в draw.io](docs/sequence-failure-ski.drawio)
+
 ![Сценарий сбоя с компенсацией](docs/sequence-failure-ski.png)
+
 ### Перечень событий (Kafka)
 
 | Топик | Издатель | Подписчики | Схема |
 | :--- | :--- | :--- | :--- |
 | `rental.booking.events.v1` | `booking-service` | `pickup-service`, `notification-service` | `eventId`, `eventType`, `schemaVersion`, `occurredAt`, `payload` (bookingId, equipmentId, status, customerId) |
 
-### Ссылки на OpenAPI-файлы
+### Контракты API
 
-- [`api/catalog-service.yaml`](api/catalog-service.yaml)
-- [`api/inventory-service.yaml`](api/inventory-service.yaml)
-- [`api/booking-service.yaml`](api/booking-service.yaml)
-- [`api/pickup-service.yaml`](api/pickup-service.yaml)
-- [`api/notification-service.yaml`](api/notification-service.yaml)
+| Сервис | Спецификация |
+| :--- | :--- |
+| Каталог | [catalog-service.yaml](api/catalog-service.yaml) |
+| Учёт экземпляров | [inventory-service.yaml](api/inventory-service.yaml) |
+| Бронирование | [booking-service.yaml](api/booking-service.yaml) |
+| Выдача | [pickup-service.yaml](api/pickup-service.yaml) |
+| Уведомления | [notification-service.yaml](api/notification-service.yaml) |
+| Kafka (события) | [booking-events.asyncapi.yaml](api/booking-events.asyncapi.yaml) |
