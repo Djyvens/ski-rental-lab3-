@@ -1,12 +1,12 @@
 asyncapi: 3.1.0
 info:
-  title: События проката настольных игр
+  title: События проката горнолыжного снаряжения
   version: 1.0.0
   description: Обмен фактами между бронированием, выдачей и уведомлениями.
 defaultContentType: application/json
 servers:
   kafka:
-    host: kafka.board-rental.internal:9093
+    host: kafka.ski-rental.internal:9093
     protocol: kafka-secure
     description: Kafka внутри сервисной сети.
 channels:
@@ -111,7 +111,7 @@ components:
             required:
               - bookingId
               - userId
-              - gameId
+              - equipmentId
               - pointId
               - slotId
               - copyId
@@ -131,9 +131,9 @@ components:
                 type: string
                 description: OIDC sub получателя уведомления
                 format: uuid
-              gameId:
+              equipmentId:
                 type: string
-                description: Идентификатор игры
+                description: Идентификатор снаряжения
                 format: uuid
               pointId:
                 type: string
@@ -184,7 +184,7 @@ components:
             payload:
               bookingId: c3e2a0b9-e8e0-4460-ab16-d6cdcd487fb1
               userId: 817dd73d-633e-4acd-aa8c-aca61b9e3d8a
-              gameId: e9dc293a-c426-44bb-99fb-97b57a406138
+              equipmentId: e9dc293a-c426-44bb-99fb-97b57a406138
               pointId: 138bcbd1-96dc-42ff-aafc-827f5ac4e521
               startsOn: 2026-12-01
               endsOn: 2026-12-04
@@ -255,7 +255,7 @@ components:
                 type: string
                 description: Причина отмены. Присутствует в состояниях CANCELLING и CANCELLED.
                 enum:
-                  - GAME_UNAVAILABLE
+                  - EQUIPMENT_UNAVAILABLE
                   - SLOT_UNAVAILABLE
                   - SLOT_FULL
                   - SLOT_EXPIRED
