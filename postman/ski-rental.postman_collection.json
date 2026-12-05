@@ -1,0 +1,108 @@
+{
+	"info": {
+		"name": "Ski Rental Lab 4",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Happy Path - Create Booking",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Idempotency-Key",
+						"value": "test-key-123",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"item_id\": \"1\",\n  \"pickup_point_id\": \"p1\",\n  \"start_date\": \"2026-12-15\",\n  \"end_date\": \"2026-12-16\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/v1/bookings",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "v1", "bookings"]
+				}
+			}
+		},
+		{
+			"name": "2. Idempotency Test - Repeat Request",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Idempotency-Key",
+						"value": "test-key-123",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"item_id\": \"1\",\n  \"pickup_point_id\": \"p1\",\n  \"start_date\": \"2026-12-15\",\n  \"end_date\": \"2026-12-16\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/v1/bookings",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "v1", "bookings"]
+				}
+			}
+		},
+		{
+			"name": "3. Failure - Item Unavailable",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Idempotency-Key",
+						"value": "test-key-456",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"item_id\": \"1\",\n  \"pickup_point_id\": \"p1\",\n  \"start_date\": \"2026-12-10\",\n  \"end_date\": \"2026-12-11\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/v1/bookings",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "v1", "bookings"]
+				}
+			}
+		},
+		{
+			"name": "4. Get Catalog",
+			"request": {
+				"method": "GET",
+				"url": {
+					"raw": "http://localhost:8000/api/v1/catalog",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "v1", "catalog"]
+				}
+			}
+		}
+	]
+}
